@@ -1,0 +1,27 @@
+// Papers that the page mentions: a short text and the DOI. All were looked up at Crossref.
+
+export const REFERENCES = {
+  metropolis1953: ['Metropolis, Rosenbluth, Rosenbluth, Teller & Teller, “Equation of state calculations by fast computing machines”, J. Chem. Phys. 21, 1087 (1953)', '10.1063/1.1699114'],
+  kosterlitz1973: ['Kosterlitz & Thouless, “Ordering, metastability and phase transitions in two-dimensional systems”, J. Phys. C 6, 1181 (1973)', '10.1088/0022-3719/6/7/010'],
+  nelson1977: ['Nelson & Kosterlitz, “Universal jump in the superfluid density of two-dimensional superfluids”, Phys. Rev. Lett. 39, 1201 (1977)', '10.1103/PhysRevLett.39.1201'],
+  mermin1979: ['Mermin, “The topological theory of defects in ordered media”, Rev. Mod. Phys. 51, 591 (1979)', '10.1103/RevModPhys.51.591'],
+  lee1985: ['Lee & Grinstein, “Strings in two-dimensional classical XY models”, Phys. Rev. Lett. 55, 541 (1985)', '10.1103/PhysRevLett.55.541'],
+  weber1988: ['Weber & Minnhagen, “Monte Carlo determination of the critical temperature for the two-dimensional XY model”, Phys. Rev. B 37, 5986 (1988)', '10.1103/PhysRevB.37.5986'],
+  carpenter1989: ['Carpenter & Chalker, “The phase diagram of a generalised XY model”, J. Phys. Condens. Matter 1, 4907 (1989)', '10.1088/0953-8984/1/30/004'],
+  wolff1989: ['Wolff, “Collective Monte Carlo updating for spin systems”, Phys. Rev. Lett. 62, 361 (1989)', '10.1103/PhysRevLett.62.361'],
+  lubensky1992: ['Lubensky & Prost, “Orientational order and vesicle shape”, J. Phys. II 2, 371 (1992)', '10.1051/jp2:1992133'],
+  yurke1993: ['Yurke, Pargellis, Kovacs & Huse, “Coarsening dynamics of the XY model”, Phys. Rev. E 47, 1525 (1993)', '10.1103/PhysRevE.47.1525'],
+  bray1994: ['Bray, “Theory of phase-ordering kinetics”, Adv. Phys. 43, 357 (1994)', '10.1080/00018739400101505'],
+  bray2000: ['Bray, Briant & Jervis, “Breakdown of scaling in the nonequilibrium critical dynamics of the two-dimensional XY model”, Phys. Rev. Lett. 84, 1503 (2000)', '10.1103/PhysRevLett.84.1503'],
+  nelson2002: ['Nelson, “Toward a tetravalent chemistry of colloids”, Nano Lett. 2, 1125 (2002)', '10.1021/nl0202096'],
+  bowick2004: ['Bowick, Nelson & Travesset, “Curvature-induced defect unbinding in toroidal geometries”, Phys. Rev. E 69, 041102 (2004)', '10.1103/PhysRevE.69.041102'],
+  vitelli2004: ['Vitelli & Nelson, “Defect generation and deconfinement on corrugated topographies”, Phys. Rev. E 70, 051105 (2004)', '10.1103/PhysRevE.70.051105'],
+  vitelliturner2004: ['Vitelli & Turner, “Anomalous coupling between topological defects and curvature”, Phys. Rev. Lett. 93, 215301 (2004)', '10.1103/PhysRevLett.93.215301'],
+  hasenbusch2005: ['Hasenbusch, “The two-dimensional XY model at the transition temperature: a high-precision Monte Carlo study”, J. Phys. A 38, 5869 (2005)', '10.1088/0305-4470/38/26/003'],
+  shin2008: ['Shin, Bowick & Xing, “Topological defects in spherical nematics”, Phys. Rev. Lett. 101, 037802 (2008)', '10.1103/PhysRevLett.101.037802'],
+  bowick2009: ['Bowick & Giomi, “Two-dimensional matter: order, curvature and defects”, Adv. Phys. 58, 449 (2009)', '10.1080/00018730903043166'],
+  turner2010: ['Turner, Vitelli & Nelson, “Vortices on curved surfaces”, Rev. Mod. Phys. 82, 1301 (2010)', '10.1103/RevModPhys.82.1301'],
+  knoppel2013: ['Knöppel, Crane, Pinkall & Schröder, “Globally optimal direction fields”, ACM Trans. Graph. 32(4), 59 (2013)', '10.1145/2461912.2462005'],
+  duclos2017: ['Duclos, Erlenkämper, Joanny & Silberzan, “Topological defects in confined populations of spindle-shaped cells”, Nat. Phys. 13, 58 (2017)', '10.1038/nphys3876'],
+  vafa2022: ['Vafa, Zhang & Nelson, “Defect absorption and emission for p-atic liquid crystals on cones”, Phys. Rev. E 106, 024704 (2022)', '10.1103/PhysRevE.106.024704'],
+};
