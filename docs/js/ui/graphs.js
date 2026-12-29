@@ -123,7 +123,9 @@ export const GRAPHS = {
       const { results } = app.scan, { system, lattice } = app.scene, mixed = system.model === 'mixed', charge = mixed ? 0.5 : 1, top = Math.max(1, ...results.map((r) => r.stiffness));
       const line = [0.3, 0.5, 0.7, 0.9, 1.1, 1.3].filter((t) => jump(t, charge) < 1.05 * top), whole = [0.3, 0.6, 0.9, 1.3];
       const series = SIZES.map((size, tone) => { const some = results.filter((r) => r.size === size).sort((a, b) => a.t - b.t);  return { x: some.map((r) => r.t), y: some.map((r) => r.stiffness), tone, points: true, dashed: tone === 2 }; }).filter((s) => s.x.length > 1);
-      graph.set(series.length ? [{ x: line, y: line.map((t) => jump(t, charge)), past: true, dashed: true, name: mixed ? '8T/π' : '2T/π' }, ...(mixed ? [{ x: whole, y: whole.map((t) => jump(t)), past: true, dashed: true, name: '2T/π' }] : []), ...series] : [], { least: 0.5, marks: mixed ? [{ x: lattice.temperature, name: 'now' }] : [{ x: TRANSITION, name: '0.893' }] });
+      // Without small sizes, the stiffness falls from the line to 0 in one step.
+      const step = mixed ? [] : [{ x: [TRANSITION, TRANSITION, 1.3], y: [jump(TRANSITION), 0, 0], past: true }];
+      graph.set(series.length ? [{ x: line, y: line.map((t) => jump(t, charge)), past: true, dashed: true, name: mixed ? '8T/π' : '2T/π' }, ...(mixed ? [{ x: whole, y: whole.map((t) => jump(t)), past: true, dashed: true, name: '2T/π' }] : []), ...step, ...series] : [], { least: 0.5, marks: [{ x: lattice.temperature, name: 'now' }], notes: mixed ? [] : [{ x: 1.06, y: 0.9, text: 'pairs hold' }, { x: 0.6, y: 0.2, text: 'pairs break up' }, { x: TRANSITION - 0.015, y: 0.05, text: 'jump at 0.893', short: '0.893', align: 'right' }] });
     },
   },
   correlation: {

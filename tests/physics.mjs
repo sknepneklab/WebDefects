@@ -5,8 +5,9 @@
 import { EXAMPLES } from '../docs/examples/index.js';
 import { Scan } from '../docs/js/scan.js';
 import { surfaceOf } from '../docs/js/scene.js';
+import { FAR, partners } from '../docs/js/partners.js';
 import { BODIES, TRANSITION, anglesBetween, jump, pairEnergy, ringOf } from '../docs/js/theory.js';
-import { Engine, apply, chargeOf, engineOf, go, near, ok, runGroups, sceneOf, settle, spotsOf } from './common.mjs';
+import { Engine, apply, chargeOf, check, engineOf, go, near, ok, runGroups, sceneOf, settle, spotsOf } from './common.mjs';
 
 const DEGREE = Math.PI / 180, size = (a) => Math.hypot(...a);
 /** The scene of an example: at the start, or after a button of its guide */
@@ -340,16 +341,51 @@ await runGroups({
     ok(go(start('quench', 'Lattice, T = 0.2'), 5000).plus <= 6, 'at T = 0.2 only a few');
   },
 
+  heat_partners() {                                          // tight pairs in the cold, and some that are far apart in the heat
+    const look = (label) => {
+      const e = start('heat', label), all = [];
+      go(e, 500);
+      go(e, 2500, () => { const p = partners(e.spots(), 64), far = [];  for (let i = 0; i < p.length; i += 4) far.push(Math.hypot(p[i + 2], p[i + 3]));  all.push(far);  return false; }, 20);
+      return { count: all.flat().length / all.length, far: all.flat().filter((d) => d > FAR).length / all.length, next: all.flat().filter((d) => d < 1.5).length / all.flat().length };
+    };
+    const [low, below, above, hot] = ['Cold: T = 0.6', 'Below the transition: T = 0.8', 'Above it: T = 1', 'Hot: T = 1.2'].map(look);
+    between(low.count, 0.05, 0.8, 'T = 0.6: now and then a pair');
+    near(below.count, 6.4, 1.2, 'T = 0.8: pairs');
+    ok(below.next > 0.88 && below.far < 0.15, `T = 0.8: nearly all right next to each other: ${below.next}, far apart: ${below.far}`);
+    near(above.count, 48, 5, 'T = 1: pairs');
+    between(above.far, 2, 7, 'T = 1: some are far apart');
+    near(hot.count, 153, 10, 'T = 1.2: pairs');
+    near(hot.far, 20, 5, 'T = 1.2: far apart');
+  },
+  heat_taken_away() {                                        // ten sweeps without heat leave only those that had no partner nearby
+    const left = (label, from = 1000, seeds = [1, 2], looks = 50) => {
+      let sum = 0;
+      for (const seed of seeds) {
+        const scene = sceneAfter('heat', label), e = engineOf(sceneOf({ 'system.seed': seed }, scene)), cold = engineOf(scene);
+        go(e, from);
+        for (let k = 0; k < looks; k++) {
+          e.run(40);
+          check(cold.load(e.state(), 0, 0));
+          check(cold.settings({ temperature: 0 }));
+          cold.run(10);
+          sum += cold.status().plus / looks / seeds.length;
+        }
+      }
+      return sum;
+    };
+    ok(left('Below the transition: T = 0.8') < 0.2, 'nothing is left from T = 0.8');
+    between(left('Above it: T = 1', 1000, [1, 2, 3, 4, 5, 6]), 1, 4, 'T = 1: a few');
+    const hot = left('Hot: T = 1.2'), early = left('Hot: T = 1.2', 10, [1, 2, 3, 4, 5, 6], 1), late = left('Hot: T = 1.2', 4000);
+    near(hot, 16, 2.5, 'T = 1.2');
+    ok(early < 0.6 * hot, `free ones need time: ${early} after 50 sweeps, ${hot} after 1000`);
+    near(late, hot, 2, 'after 1000 sweeps, waiting longer changes little');
+  },
   heat() {
     const pairs = (t) => meanCount(start('heat', undefined, { 'lattice.temperature': t }), 500, 4000);
     between(pairs(0.6), 0.05, 0.6, 'T = 0.6');
     near(pairs(0.8), 6.3, 1.2, 'T = 0.8');
     near(pairs(1.2), 152, 12, 'T = 1.2');
-    // At 0.8 most pairs are close together
-    const e = start('heat', 'T = 0.8'), close = [];
-    go(e, 500);
-    go(e, 1500, () => { const s = spotsOf(e), minus = s.filter((x) => x.units < 0);  for (const p of s.filter((x) => x.units > 0)) close.push(Math.min(...minus.map((m) => size([0, 1].map((k) => { const d = m.at[k] - p.at[k];  return d - 64 * Math.round(d / 64); })))));  return false; }, 20);
-    ok(close.filter((d) => d < 2.5).length > 0.7 * close.length, 'most of the pairs are tight');
+    near(Math.PI / 2, 1.57, 1e-3, 'the simple estimate');
     // Agreement: a power law below, an exponential above
     const list = (t) => { const x = start('heat', undefined, { 'lattice.temperature': t, 'lattice.moves': 'clusters' }), sum = new Float64Array(33);  go(x, 300);  for (let k = 0; k < 300; k++) { x.run(3);  x.correlation(1).forEach((v, i) => { sum[i] += v / 300; }); }  return sum; };
     const cold = list(0.6), hot = list(1.2);

@@ -27,6 +27,9 @@ export function panels(app) {
     return h('div', { class: 'control' }, h('div', { class: 'control__label' }, label), element);
   }
 
+  /** On the Model tab, and in a guide that asks for it */
+  const temperature = () => slider('lattice', 'temperature', 'Temperature <i>T</i>, in units of <i>J</i>', { min: 0, max: 2, step: 0.01, ...(app.scene.system.model === 'mixed' ? {} : { hint: 'The transition of a very large lattice is at 0.893.' }) });
+
   // ---------------------------------------------------------------- System
   const STARTS = { random: 'Random directions', aligned: 'Directions that agree', pair: 'A pair of opposite defects', twins: 'Two equal defects', one: 'One defect in the middle', saved: 'The directions from a file' };
   const HOLDS = [['free', 'Free'], ['along', 'Along the wall'], ['across', 'Across the wall']];
@@ -101,7 +104,7 @@ export function panels(app) {
         equation(mixed ? '<i>E</i> = −<i>J</i> Σ [<i>Δ</i> cos(<i>θ<sub>i</sub></i> − <i>θ<sub>j</sub></i>)<br>+ (1 − <i>Δ</i>) cos 2(<i>θ<sub>i</sub></i> − <i>θ<sub>j</sub></i>)]' : '<i>E</i> = −<i>J</i> Σ cos <i>p</i>(<i>θ<sub>i</sub></i> − <i>θ<sub>j</sub></i>)'),
         help(mixed ? 'The sum is over neighbours on a square lattice. The first part wants arrows to be parallel. The second part is happy if they are parallel <b>or</b> opposite.' : 'The sum is over neighbours on a square lattice. With <i>φ</i> = <i>pθ</i> as the variable, <i>p</i> is gone. So this is the XY model for every <i>p</i>.')),
       section('Settings',
-        slider('lattice', 'temperature', 'Temperature <i>T</i>, in units of <i>J</i>', { min: 0, max: 2, step: 0.01, ...(mixed ? {} : { hint: 'A very large lattice loses its stiffness at 0.893.' }) }),
+        temperature(),
         mixed && slider('lattice', 'polar', 'Part for arrows <i>Δ</i>', { min: 0, max: 1, step: 0.01, hint: `At 1 these are arrows, and at 0 they are rods. ${polar > 0 && polar < 1 ? 'In between, a line between two halves costs energy.' : ''}` })),
       section('Moves',
         choice('lattice', 'moves', 'How the directions change', [['local', 'One by one'], ['clusters', 'With clusters']]),
@@ -125,6 +128,8 @@ export function panels(app) {
         checkbox('view', 'glyphs', 'Directions'),
         checkbox('view', 'defects', 'Defects'),
         view.defects && checkbox('view', 'labels', 'Charges next to them, if there are not too many'),
+        view.defects && s.model === 'lattice' && checkbox('view', 'partners', 'Lines between partners'),
+        view.defects && s.model === 'lattice' && view.partners && help('Each positive defect is joined to a negative one, so that all lines together are as short as possible. Orange means more than 3 sites apart. With more than 250 pairs there are no lines.'),
         s.model === 'mixed' && checkbox('view', 'lines', 'Lines where arrows turn around'),
         checkbox('view', 'net', isLattice(scene) ? 'Lattice' : 'Net of triangles')),
       section('View',
@@ -162,7 +167,7 @@ export function panels(app) {
       distance: 'With a pull like 1/r and a constant friction, this would be a straight line down to zero.',
       attraction: 'The line is the law for two points at rest, far from any wall. Its height is not known, so it is moved to fit. A pair that moves falls a bit less steeply.',
       angles: scene.system.surface === 'sphere' ? `Seen from the centre of the sphere. The line shows ${BODIES[scene.system.symmetry].name}.` : '',
-      stiffness: `Measured in the background with cluster moves, for small lattices. ${scene.system.model === 'mixed' ? 'Pairs of charge ½ stay together only above the steep line, and pairs of charge 1 only above the flat one.' : 'Pairs stay together only above the dashed line.'}`,
+      stiffness: `Measured in the background with cluster moves, for small lattices. ${scene.system.model === 'mixed' ? 'Pairs of charge ½ stay together only above the steep line, and pairs of charge 1 only above the flat one.' : 'Pairs stay together only above the dashed line. The step at 0.893 is what a very large lattice does.'}`,
       correlation: 'Below the transition this is nearly a straight line: a power law.',
     };
     for (const [key, spec] of graphsFor(scene)) {
@@ -206,14 +211,18 @@ export function panels(app) {
   function guide(panel) {
     const example = EXAMPLES.find((e) => e.id === app.scene.id);
     if (example) {
-      const { intro, sections, references = [] } = example.guide;
+      const { intro, control, sections, references = [] } = example.guide;
       panel.append(h('section', { class: 'panel-section guide' },
         h('h2', {}, example.label), rich('p', intro),
+        ...(control === 'temperature' ? [temperature()] : []),
         ...sections.flatMap((s) => [
           h('h3', {}, s.title),
           ...(s.body ?? []).map((text) => rich('p', text)),
+          s.equation && equation(s.equation),
+          ...(s.equation ? s.more ?? [] : []).map((text) => rich('p', text)),
           s.tries && h('div', { class: 'tries' }, ...s.tries.map((t) => button(t.label, () => app.attempt(t)))),
           s.list && h('ul', {}, ...s.list.map((text) => rich('li', text))),
+          ...(s.equation ? [] : s.more ?? []).map((text) => rich('p', text)),
         ].filter(Boolean))));
       if (references.length) panel.append(sources('Further reading', references));
     }

@@ -188,6 +188,39 @@ await runGroups({
     fine('changes');
   },
 
+  async heat() {                                             // the slider in the guide, the lines between partners, and the moment without heat
+    await app.openExample('heat');
+    app.sidebar.open('guide');
+    const slider = panel().querySelectorAll('input').find((i) => i.type === 'range');
+    slider.value = '1.2';
+    slider.fire('input');
+    await until(() => app.scene.lattice.temperature === 1.2 && $('statusbar').textContent.includes('1.2'), 'the slider');
+    app.change('method', 'speed', 200);
+    await app.step();
+    ok(status().plus > 100 && app.frame.partners.length === 4 * status().plus, `lines: ${app.frame.partners.length / 4} for ${status().plus}`);
+    await until(() => app.viewer.pairs.n >= status().plus, 'drawing them');
+    await until(() => /Partners/.test($('legends').textContent), 'what the lines mean');
+    const { plus } = status();
+    buttonNamed('Take the heat away').click();
+    await until(() => app.frame.undo === 1 && status().time === 210, 'ten sweeps without heat');
+    ok(status().plus < 0.3 * plus && !app.running && app.scene.lattice.temperature === 1.2, `left: ${status().plus} of ${plus}`);
+    await pause(120);
+    press('u');
+    await until(() => status().plus === plus, 'and back');
+    // Something else in between ends it
+    const cold = app.cool();
+    await until(() => app.frame.undo === 1, 'it has begun');
+    await app.undo();
+    await cold;
+    ok(status().plus === plus && app.frame.undo === 0, 'taken back while it was going on');
+    app.cool();
+    await app.openExample('pair');
+    await pause(150);
+    ok(status().time === 0 && app.frame.undo === 0 && !problem(), 'another example');
+    await until(() => !app.frame.partners && !app.viewer.pairs.n, 'no lines there');
+    fine('heat');
+  },
+
   async analysis() {                                         // graphs and numbers are there as soon as the tab is open, also while the run waits
     for (const id of ['hands', 'pair', 'sphere', 'curvature', 'quench', 'heat', 'strings']) {
       await app.openExample(id);

@@ -4,6 +4,7 @@
 // defects and whatever the current tool wants to show. Flat surfaces are seen from above, without perspective and light.
 // Much of this is copied from WebDG and WebShell.
 
+import { FAR } from '../partners.js';
 import { SURFACES, chargeText, partsOf } from '../scene.js';
 import { Camera, VIEWS } from './camera.js';
 import { ColourScale, QUANTITIES, pack } from './colour.js';
@@ -31,6 +32,7 @@ export class Viewer {
     this.scale = new ColourScale();
     this.glyphs = new Pieces(8192);
     this.strings = new Pieces();
+    this.pairs = new Pieces();
     this.loop = new Pieces();
     this.pointer = null;
     this.frame = this.mesh = null;
@@ -65,9 +67,9 @@ export class Viewer {
     const mix = (a, b, f) => a.map((v, k) => Math.round(v + f * (b[k] - v))), plus = [201, 42, 42], minus = [28, 98, 200];
     const faint = (rgb) => ((pack(...rgb) & 0xffffff) | (Math.round(255 * FAINT) << 24)) >>> 0;
     this.theme = {
-      paperParts: paper.map((v) => v / 255), skin: pack(...mix(skin, paper, 0.45)), line: pack(...ink), dark: pack(24, 26, 34), glow: pack(214, 84, 30), net: pack(...mix(skin, ink, 0.35)), wall: pack(...ink), edge: pack(...mix(paper, ink, 0.35)),
+      paperParts: paper.map((v) => v / 255), skin: pack(...mix(skin, paper, 0.45)), line: pack(...ink), soft: pack(...mix(skin, ink, this.dark ? 0.42 : 0.5)), dark: pack(24, 26, 34), glow: pack(214, 84, 30), net: pack(...mix(skin, ink, 0.35)), wall: pack(...ink), edge: pack(...mix(paper, ink, 0.35)),
       string: pack(...(this.dark ? [255, 236, 200] : [30, 20, 14])), loop: pack(...ember), plusBall: pack(...plus), minusBall: pack(...minus), plusFaint: faint(plus), minusFaint: faint(minus),
-      plus: text(plus), minus: text(minus), ink: (a) => text(ink, a), paper: (a) => text(paper, a), ember: (a) => text(ember, a),
+      plus: text(plus), minus: text(minus), near: text(this.dark ? [255, 236, 200] : [30, 20, 14]), far: text(ember), ink: (a) => text(ink, a), paper: (a) => text(paper, a), ember: (a) => text(ember, a),
     };
     this.themeFor = background;
     this.recolour();
@@ -227,7 +229,7 @@ export class Viewer {
 
   /** Defects as balls: { ball, colour, faint, n } */
   #balls() {
-    const { spots } = this.frame, { theme, camera, mesh } = this, n = spots.length / 7, ball = new Float32Array(4 * n), colour = new Uint32Array(n), faint = new Uint32Array(n), usual = Math.max(2.2, Math.min(6.5, 0.24 * Math.sqrt(this.area / Math.max(1, n)) * camera.scale)) / camera.scale, lift = mesh.flat ? 0 : 0.4 * usual;
+    const { spots } = this.frame, { theme, camera, mesh } = this, n = spots.length / 7, ball = new Float32Array(4 * n), colour = new Uint32Array(n), faint = new Uint32Array(n), usual = Math.max(2.2, Math.min(6.5, 0.24 * Math.sqrt(this.area / Math.max(1, n)) * camera.scale)) / camera.scale, lift = mesh.flat ? (this.pairs.n ? 0.75 : 0) : 0.4 * usual;                // above the lines between partners
     for (let i = 0; i < n; i++) {
       const s = 7 * i, charge = spots[s + 6];
       for (let k = 0; k < 3; k++) ball[4 * i + k] = spots[s + k] + lift * spots[s + 3 + k];
@@ -252,6 +254,7 @@ export class Viewer {
     if (this.stale) this.#colours();
     const { view } = this.app.scene, width = (w) => w * this.ratio, flat = mesh.flat, box = mesh.length > 0 ? [mesh.length, mesh.height] : [0, 0], lift = flat ? 0.5 : 0.45, { gap, count } = this.spacing;
     painter.begin({ camera, paper: theme.paperParts, fog: [flat ? 0 : 0.45, this.reach], reach: 3 * this.reach + Math.hypot(...sub(camera.target, this.middle)) + 10 });
+    this.#joinPairs();
     const { tiles } = this, balls = view.defects ? this.#balls() : null;
     if (view.lines && frame.strings) {
       this.strings.clear();
@@ -268,11 +271,12 @@ export class Viewer {
       if (view.net) painter.drawLines(this.net, { width: width(0.75), lift: 0.4 * lift });
       painter.drawLines(this.wall, { width: width(mesh.length > 0 ? 1 : 2.4), lift: 0.6 * lift });
       if (view.glyphs) {
-        const colour = frame.colour === 'polarisers' ? theme.glow : ['angle', 'order'].includes(frame.colour) ? theme.dark : theme.line;
+        const colour = frame.colour === 'polarisers' ? theme.glow : ['angle', 'order'].includes(frame.colour) ? theme.dark : frame.colour === 'plain' && this.pairs.n ? theme.soft : theme.line;
         drawGlyphs(this.glyphs, mesh, frame.angles, { count, symmetry, long: gap * (symmetry > 2 ? 0.8 : 0.86), colour });
         painter.drawLines(this.glyphs, { width: width(gap * camera.scale > 22 ? 2 : 1.5), lift });
       }
       if (view.lines && frame.strings) painter.drawLines(this.strings, { width: width(3.5), lift: 1.2 * lift });
+      if (this.pairs.n) painter.drawLines(this.pairs, { width: width(3.5), lift: 1.3 * lift });
       if (this.loop.n) painter.drawLines(this.loop, { width: width(3), lift: 1.4 * lift });
       if (balls) {
         painter.drawBalls(balls);
@@ -283,6 +287,23 @@ export class Viewer {
     this.#names();
     this.app.paint(ink, this);
     this.app.emit('coloured');
+  }
+
+  /** Lines between partners. One that leaves the box comes back at the other side, so it is drawn in pieces. */
+  #joinPairs() {
+    const { pairs, mesh, frame: { partners }, theme, app: { scene: { view } } } = this, { length: L, height: H } = mesh;
+    pairs.clear();
+    if (!partners || !view.partners || !view.defects) return;
+    for (let i = 0; i < partners.length; i += 4) {
+      const [ax, ay, dx, dy] = partners.subarray(i, i + 4), colour = Math.hypot(dx, dy) > FAR ? theme.loop : theme.string;
+      for (const sx of [-L, 0, L]) for (const sy of [-H, 0, H]) {
+        const [x, from, to] = [[ax + sx, dx, L], [ay + sy, dy, H]].reduce(([all, low, high], [a, d, size]) => {
+          const p = -a / d, q = (size - a) / d;                                                 // where the line enters and leaves
+          return d ? [[...all, a], Math.max(low, Math.min(p, q)), Math.min(high, Math.max(p, q))] : [[...all, a], a < 0 || a > size ? 1 : low, high];
+        }, [[], 0, 1]);
+        if (to - from > 1e-6) pairs.add(x[0] + from * dx, x[1] + from * dy, 0, x[0] + to * dx, x[1] + to * dy, 0, colour);
+      }
+    }
   }
 
   /** The loop in which the charge is counted, from vertex to vertex */

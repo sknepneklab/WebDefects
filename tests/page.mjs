@@ -4,6 +4,7 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { EXAMPLES } from '../docs/examples/index.js';
+import { MOST, partners } from '../docs/js/partners.js';
 import { REFERENCES } from '../docs/js/references.js';
 import { Scan } from '../docs/js/scan.js';
 import { GROUPS, SURFACES, chargeText, clone, defaultScene, isLattice, readScene, surfaceOf, withSettings } from '../docs/js/scene.js';
@@ -230,6 +231,48 @@ await runGroups({
       ok(status().plus === units && status().minus === units, `${model}: a pair`);
       if (model === 'mixed') ok(worker.frame.strings.length / 4 > 10, 'with a string in between');
     }
+  },
+
+  partners() {                                               // the lines between defects: the best way to join them, compared with all ways
+    let seed = 5;
+    const random = () => { seed = (seed * 16807) % 2147483647;  return seed / 2147483647; }, size = 20, fold = (d) => d - size * Math.round(d / size);
+    const some = (n) => Float64Array.from(Array.from({ length: 2 * n }, (_, i) => [size * random(), size * random(), 0, 0, 0, 1, i % 2 ? -1 : 1]).flat());
+    const lengths = (p) => Array.from({ length: p.length / 4 }, (_, i) => Math.hypot(p[4 * i + 2], p[4 * i + 3])), sum = (list) => list.reduce((a, b) => a + b, 0);
+    let wrong = 0, open = 0;
+    for (let k = 0; k < 200; k++) {
+      const n = 1 + (k % 7), spots = some(n), p = partners(spots, size), far = (i, j) => Math.hypot(fold(spots[14 * i] - spots[14 * j + 7]), fold(spots[14 * i + 1] - spots[14 * j + 8]));
+      const best = (i, free) => (free.length ? Math.min(...free.map((j) => far(i, j) + best(i + 1, free.filter((x) => x !== j)))) : 0);
+      if (Math.abs(sum(lengths(p)) - best(0, Array.from({ length: n }, (_, j) => j))) > 1e-4) wrong++;
+      // Each line begins at a positive defect and ends at a negative one, and none is used twice.
+      const ends = new Set(Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => j).find((j) => Math.hypot(fold(p[4 * i] + p[4 * i + 2] - spots[14 * j + 7]), fold(p[4 * i + 1] + p[4 * i + 3] - spots[14 * j + 8])) < 1e-4)));
+      if (ends.size !== n || ends.has(undefined)) open++;
+    }
+    ok(!wrong && !open, `not the shortest: ${wrong}, wrong ends: ${open}`);
+    const many = some(MOST), before = performance.now();
+    ok(partners(many, size).length === 4 * MOST, 'as many as are allowed');
+    ok(performance.now() - before < 200, `not too slow: ${performance.now() - before} ms`);
+    ok(partners(some(MOST + 1), size).length === 0 && partners(new Float64Array(0), size).length === 0, 'none for too many, and none for nothing');
+  },
+
+  async cooling() {                                          // without heat for a moment, as with the button in the guide
+    const { send } = await owner(), worker = shared, status = () => worker.frame.status, scene = sceneOf({ 'lattice.temperature': 0.8 }, EXAMPLES.find((e) => e.id === 'heat').scene), show = { colour: 'plain', loop: null, correlation: 0, partners: true };
+    await send('create', { scene, show });
+    do await send('step', { steps: 50 }); while (status().plus < 4);
+    const { energy, plus, time } = status();
+    ok(worker.frame.partners.length === 4 * plus, 'a line for each pair');
+    for (let k = 0; k < 10; k++) await send('edit', { what: 'cool', part: k > 0 });
+    ok(status().plus <= 1 && status().energy < 0.5 * energy && worker.frame.undo === 1 && status().time === time + 10, `cold: ${status().plus} pairs, energy ${status().energy} after ${energy}`);
+    await send('undo');
+    near(status().energy, energy, 1e-6 * energy, 'the picture before it comes back');
+    ok(status().plus === plus && worker.frame.undo === 0, 'with its defects');
+    for (let k = 0; k < 10; k++) await send('edit', { what: 'cool', part: k > 0 });
+    await send('step', { steps: 200 });
+    ok(status().energy > 0.7 * energy, `and a run is as warm as before: ${status().energy}`);
+    const last = status().energy;
+    await send('edit', { what: 'cool', system: worker.frame.system - 1 });
+    ok(status().energy === last, 'one that was meant for another system does nothing');
+    await send('show', { partners: false });
+    ok(!worker.frame.partners, 'no lines, no work');
   },
 
   scan() {                                                   // the measurement in the background, with few sizes and temperatures

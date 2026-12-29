@@ -169,7 +169,7 @@ export class App {
     this.#fitGraph();
     if (group === 'view') {
       if (key === 'background') this.viewer.readTheme();
-      if (key === 'colour') this.show();
+      if (['colour', 'defects', 'partners'].includes(key)) this.show();
       else this.viewer.recolour();
       if (key === 'four' || key === 'copies') this.viewer.fit();
       if (key === 'graph') this.emit('graph');
@@ -205,7 +205,7 @@ export class App {
   /** The scene without the saved directions, which are large */
   #settings() { return clone({ ...this.scene, saved: null }); }
 
-  get shown() { return { colour: this.scene.view.colour, correlation: this.correlating ? 1 : 0 }; }
+  get shown() { const { colour, defects, partners } = this.scene.view;  return { colour, partners: defects && partners, correlation: this.correlating ? 1 : 0 }; }
 
   /** Tell the worker what the picture and the graphs need. */
   async show() { await this.try(() => this.engine.send('show', this.shown)); }
@@ -294,6 +294,20 @@ export class App {
   edit(what, details = {}) { return this.try(() => this.engine.send('edit', { what, ...details })); }
 
   shake() { return isLattice(this.scene) ? this.notice('On the lattice, temperature shakes the directions.') : this.edit('shake'); }
+
+  /** Ten sweeps of the lattice without heat, slowly enough to watch: partners that are close meet, and free defects stay. A new run, a
+      new system or taking it back ends it. */
+  async cool() {
+    await this.pause();
+    const { system } = this.frame, turn = (this.cooling = {});
+    let undo = 0;
+    for (let k = 0; k < 10; k++) {
+      if (k && (this.running || this.cooling !== turn || this.frame.system !== system || this.frame.undo !== undo)) return;
+      if (!(await this.edit('cool', { system, part: k > 0 }))) return;
+      ({ undo } = this.frame);
+      await new Promise((done) => { setTimeout(done, 90); });
+    }
+  }
 
   undo() { return this.try(() => this.engine.send('undo')); }
 

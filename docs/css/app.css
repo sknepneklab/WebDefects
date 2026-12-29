@@ -67,6 +67,9 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--color-accent-s
 .guide p { margin-top: 8px; }
 .guide i { font-family: var(--font-display); font-size: 1.06em; }
 .guide ul, .sources { display: grid; gap: 6px; margin: 6px 0 0; padding-left: 18px; }
+.guide > .control { margin: 14px 0 16px; }
+.guide > .control .help-text { margin: 4px 0 0; }
+.guide > .equation { margin: 10px 0; }
 .tries { display: grid; gap: 6px; margin-top: 10px; }
 .tries .button { min-height: 34px; text-align: left; font-size: 13px; border-color: var(--color-accent); }
 .sources li { color: var(--color-text-muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
@@ -123,6 +126,7 @@ input[type="range"], input[type="checkbox"] { accent-color: var(--color-accent-s
 .legend__marks strong { margin-right: auto; font-weight: 600; }
 .legend__marks span { display: inline-flex; align-items: center; gap: 4px; }
 .legend__marks i { width: 9px; height: 9px; border-radius: 50%; }
+.legend__marks--lines i { width: 14px; height: 3px; border-radius: 2px; }
 
 .inspector { max-width: 330px; padding: 8px 12px 10px; font-size: 12px; pointer-events: auto; }
 .inspector__head { display: flex; align-items: center; justify-content: space-between; }

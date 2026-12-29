@@ -5,6 +5,7 @@
 
 import createWebDefects from '../engine/webdefects.mjs';
 import { apply, check, make } from './build.js';
+import { partners } from './partners.js';
 import { isLattice } from './scene.js';
 
 const LONGEST_FRAME = 40;          // ms of work before a frame is sent, whatever the speed says
@@ -46,6 +47,7 @@ function sendFrame() {
   };
   if (model === 'mixed') frame.strings = engine.strings();
   if (lattice && shown.correlation) frame.correlation = [1, ...(model === 'mixed' ? [2] : [])].map((m) => engine.correlation(m));
+  if (model === 'lattice' && shown.partners) frame.partners = partners(frame.spots, scene.system.grid);
   if (shown.loop) frame.loop = engine.loop(shown.loop);
   if (sent !== systemNumber) {
     frame.mesh = engine.mesh();
@@ -53,7 +55,7 @@ function sendFrame() {
   }
   waiting = true;
   done = busy = 0;
-  postMessage(frame, [frame.values, frame.angles, frame.strings].filter(Boolean).map((a) => a.buffer));
+  postMessage(frame, [frame.values, frame.angles, frame.strings, frame.partners].filter(Boolean).map((a) => a.buffer));
 }
 
 function tick() {
@@ -83,6 +85,12 @@ const edits = {
   comb({ points, radius }) { for (const point of points) check(engine.comb(...point, radius)); },
   stir({ points, radius }) { for (const point of points) check(engine.stir(...point, radius)); },
   shake() { check(engine.shake(0.1)); },
+  /** One sweep of the lattice without heat. The temperature stays what it is. system: the one that this is meant for (see edit) */
+  cool() {
+    check(engine.settings({ temperature: 0, clusters: false }));
+    engine.run(1);
+    apply(engine, scene);
+  },
 };
 
 const commands = {
@@ -116,7 +124,8 @@ const commands = {
     engine.run(steps);
   },
   /** part: this change belongs to the one before, as when the mouse is dragged */
-  edit({ what, part = false, ...details }) {
+  edit({ what, part = false, system = systemNumber, ...details }) {
+    if (system !== systemNumber) return;                                        // meant for one that is gone
     if (!part) engine.remember();
     try { edits[what](details); } catch (error) {
       if (!part) engine.go_back();

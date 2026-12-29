@@ -71,6 +71,17 @@ With *Δ* = 1 this is the XY model. With one energy, *p* only says how the state
 - **Clusters** (Wolff 1989) turn large groups of sites at once. This is good for averages and wrong as a motion. They are used for the graph “Stiffness and temperature”, and on screen only if “With clusters” is chosen.
 - **Stiffness** is the helicity modulus: how much the free energy grows if the directions are slowly turned across the box. It is measured in the background for 16², 32² and 64² sites.
 
+### Which vortices are free?
+
+The page has two ways to show this. Neither is a strict definition, because in a crowd nobody can say who belongs to whom.
+
+- **Lines between partners.** Each positive defect is joined to a negative one, so that the sum of all distances is as small as possible (the Hungarian method). A line is orange if the two are more than 3 sites apart.
+- **A moment without heat.** Ten sweeps at *T* = 0 let the swings of the arrows and all tight pairs disappear. Defects without a partner nearby are left. The temperature itself does not change, so the next run is warm again.
+
+The dashed line in the graph is the argument of Kosterlitz and Thouless for one single vortex, (π*J* − 2*T*) ln *L*, with the measured stiffness in place of *J*. The thin step at 0.893 is what an infinite lattice does.
+
+### Clusters and averages
+
 The number of clusters for each sweep is fixed at four. At first the engine stopped when enough sites had turned. That sounds harmless, but it prefers states with large clusters, and the stiffness was wrong by 0.4%.
 
 ## Changes by hand

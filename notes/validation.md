@@ -104,7 +104,9 @@ The energy only goes down, so a run can get stuck in a state that is not the bes
 | Halves of a +1 with *Δ* = 0.3 | about 9 apart. The balance of string and repulsion gives 8 |
 | The same with *Δ* = 0.1 | about 17 apart after 2000 sweeps, and still growing. The balance gives 29 |
 | Sudden cooling, 192² points | about 70, 27, 11 pairs at the times 10, 40, 160, like ln(*t*)/*t* |
-| Lattice of 64² sites | 0.25, 6, 18, 46, 150 pairs at *T* = 0.6, 0.8, 0.9, 1.0, 1.2 |
+| Lattice of 64² sites | 0.3, 6, 19, 48, 154 pairs at *T* = 0.6, 0.8, 0.9, 1.0, 1.2 |
+| Partners more than 3 sites apart, 64² sites | none at *T* = 0.8, about 4 pairs at 1.0, about 20 at 1.2 |
+| Left after ten sweeps without heat, 64² sites | none from *T* = 0.8, 2 to 3 pairs from 1.0, 16 from 1.2 |
 
 Some first versions of the texts were wrong, and the tests found it. For example, a pair does not simply get faster and faster, and halves on a weak string need much longer than one can wait. The texts were changed, not the tests.
 
@@ -116,14 +118,18 @@ The tests, and looking at the page, also found faults in the engine and in the p
 - The first message to the worker that measures the stiffness was lost, and the graph stayed empty.
 - Colours for the direction had seams on surfaces where no zero can be chosen without a jump.
 
+## Free vortices need time
+
+A run on the page starts with all arrows parallel and moves site by site. Tight pairs are there after a few sweeps, but free vortices are not. At *T* = 1.2 it takes 300 to 1000 sweeps until their number does not change any more, and at *T* = 1 a few thousand. Single runs at *T* = 1 differ a lot. The guide asks to wait for 1000 sweeps, and says “a few” for *T* = 1.
+
 ## At *T* = 0 the lattice holds defects
 
 Without heat, a defect has to climb over a small hill to get from one square to the next. Pairs that are 12 or more apart stay for ever, and after a sudden cooling to *T* = 0 about 25 pairs are left on 128² sites. With *T* = 0.2 there are at most 6 at the same time. This is a property of the lattice, and the guide says so. The smooth model does not have this problem at the sizes that were tried.
 
 ## The page
 
-- `tests/page.mjs` runs the worker: all buttons of all guides, changes by hand and taking them back, saving and loading, what has to be refused, and the exact results that are drawn into the graphs. It also checks that a button always makes the same system, whatever was pressed before.
-- `tests/whole.mjs` runs the whole page in Node, with a simple stand-in for a browser: every example, tab, slider, colour, start and tool, and all files. It also checks that no number that goes to a canvas or to the graphics card is missing. It knows nothing about layout and style.
+- `tests/page.mjs` runs the worker: all buttons of all guides, changes by hand and taking them back, saving and loading, what has to be refused, and the exact results that are drawn into the graphs. It also checks that a button always makes the same system, whatever was pressed before. The lines between partners are compared with all possible ways to join them, for up to seven pairs.
+- `tests/whole.mjs` runs the whole page in Node, with a simple stand-in for a browser: every example, tab, slider, colour, start and tool, the lines between partners, the moment without heat, and all files. It also checks that no number that goes to a canvas or to the graphics card is missing. It knows nothing about layout and style.
 
 In a real browser (the one in the Claude app, which is Chromium, on a Mac, December 2026) this was looked at by hand:
 

@@ -42,7 +42,7 @@ On a flat surface, arrows, rods and stars with the same simple energy are **one 
 | Aster, vortex and spiral | Splay against bend |
 | Half vortices on a string | The lattice with two energies |
 | From disorder to order | How the number of defects falls after a sudden cooling |
-| Heat sets defects free | Bound pairs, free vortices, and the jump of the stiffness |
+| The Kosterlitz–Thouless transition | Tight pairs, free vortices, why the transition is sharp, and the jump of the stiffness |
 | Free exploration | |
 
 ## Running the page on your own computer

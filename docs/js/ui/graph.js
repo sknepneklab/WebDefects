@@ -162,7 +162,8 @@ class Plot {
 /**
  * series: [{ x, y, name, past, tone, dashed, dots, points, label }]. The pointer reads the last one that is not past, or all that have a
  * label if there are any. tone is the place of the colour, from 0. Series with labels need a key next to the graph.
- * options: xLabel, yLabel, xName, yName, log, logX, logY (only one axis), reference: { value, name }, marks: [{ x, name }], least (smallest height of the axis)
+ * options: xLabel, yLabel, xName, yName, log, logX, logY (only one axis), reference: { value, name }, marks: [{ x, name }],
+ * notes: [{ x, y, text, short, align }] for words at a place (short: if there is little room), least (smallest height of the axis)
  */
 export class LineGraph extends Plot {
   constructor(label, options) {
@@ -187,7 +188,7 @@ export class LineGraph extends Plot {
   draw() {
     const ink = this.begin();
     if (!ink) return;
-    const { reference, marks = [], xLabel, yLabel, xName, yName } = this.options, log = this.options.log || this.options.logX, tall = this.options.log || this.options.logY;
+    const { reference, marks = [], notes = [], xLabel, yLabel, xName, yName } = this.options, log = this.options.log || this.options.logX, tall = this.options.log || this.options.logY;
     const usableX = (v) => Number.isFinite(v) && (!log || v > 0), usable = (v) => Number.isFinite(v) && (!tall || v > 0);
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const s of this.series)
@@ -266,6 +267,13 @@ export class LineGraph extends Plot {
       if (s.name && last >= 0) ends.push({ s, x: X(s.x[last]), y: Y(s.y[last]) });
     }
     // Words go on top of all lines.
+    ink.textBaseline = 'middle';
+    for (const { x, y, text, short, align = 'center' } of notes) {
+      const words = right - this.left > 190 ? text : short;                      // on a small screen there is no room for all of them
+      if (!words) continue;
+      ink.textAlign = align;
+      this.note(ink, words, X(x), Y(y), this.colour.text);
+    }
     ink.textAlign = 'left';
     for (const mark of inside) {
       ink.textBaseline = 'bottom';

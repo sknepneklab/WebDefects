@@ -13,6 +13,7 @@ function active(app) {
     const parts = partsOf(scene), charge = (sign) => (scene.view.four ? (sign > 0 ? '+1/p' : '−1/p') : chargeText(sign, parts));
     list.push({ title: 'Defects', swatches: [[viewer.theme.plus, charge(1)], [viewer.theme.minus, charge(-1)]] });
   }
+  if (scene.view.defects && scene.view.partners && frame.partners?.length) list.push({ title: 'Partners', lines: true, swatches: [[viewer.theme.near, 'close'], [viewer.theme.far, 'far']] });
   return list;
 }
 
@@ -28,7 +29,7 @@ const ends = ({ scale: { low, high, quantity }, symmetry, four }) => {
 /** One box for everything, so that little of the picture is covered */
 export function updateLegends(app) {
   const parts = active(app).flatMap(({ title, swatches, ...item }) => (swatches
-    ? [h('div', { class: 'legend__marks' }, h('strong', {}, title), ...swatches.map(([colour, name]) => h('span', {}, h('i', { style: `background:${colour}` }), name)))]
+    ? [h('div', { class: `legend__marks${item.lines ? ' legend__marks--lines' : ''}` }, h('strong', {}, title), ...swatches.map(([colour, name]) => h('span', {}, h('i', { style: `background:${colour}` }), name)))]
     : [h('div', { class: 'legend__title' }, title), h('div', { class: 'legend__bar', style: `background:${gradient(item.scale.table)}` }), h('div', { class: 'legend__labels' }, ...ends(item).map((text) => h('span', {}, text)))]));
   $('legends').replaceChildren(...(parts.length ? [h('div', { class: 'legend' }, ...parts)] : []));
 }

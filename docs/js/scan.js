@@ -39,7 +39,7 @@ export class Scan {
 }
 
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
-  const MOST = 40;                     // rounds: after that the averages are good enough for a graph
+  const MOST = 100;                    // rounds: after that the averages are good enough for a graph
   let Engine = null, scan = null, key = '', timer = 0, rounds = 0, wish = null;
   const work = () => {
     timer = 0;

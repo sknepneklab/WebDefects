@@ -24,7 +24,7 @@ export function defaultScene() {
     lattice: { temperature: 0.6, polar: 0.3, moves: 'local' },
     method: { speed: 8 },
     hand: { radius: 6, charge: 'small' },
-    view: { colour: 'angle', glyphs: true, defects: true, labels: true, lines: true, net: false, four: false, copies: false, spin: false, graph: 'none', background: 'paper' },
+    view: { colour: 'angle', glyphs: true, defects: true, labels: true, lines: true, partners: false, net: false, four: false, copies: false, spin: false, graph: 'none', background: 'paper' },
   };
 }
 
@@ -95,7 +95,7 @@ export function tidy(scene) {
   if (!startsOf(scene).includes(system.start) && !(system.start === 'saved' && scene.saved)) system.start = 'random';
   if (system.symmetry > 2) field.contrast = 0;
   if (!coloursOf(scene).includes(view.colour)) [view.colour] = coloursOf(scene);
-  if (system.model !== 'lattice') view.four = false;
+  if (system.model !== 'lattice') view.four = view.partners = false;
   if (system.surface !== 'box') view.copies = false;
   if (surfaceOf(scene).flat) view.spin = false;
   return scene;

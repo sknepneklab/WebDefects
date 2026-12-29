@@ -30,10 +30,10 @@ compare() { node tests/compare.mjs "$logs/compare" "$1" && "$PYTHON" tests/compa
 export -f part compare
 {
   # The long ones first
-  for group in stiffness_64 stiffness_32 stiffness_16 heat strings quench split walls cone curvature holes aster sphere pair same hands free; do printf 'physics: %s\0physics\0%s\0' "$group" "$group"; done
+  for group in stiffness_64 stiffness_32 stiffness_16 heat heat_partners heat_taken_away strings quench split walls cone curvature holes aster sphere pair same hands free; do printf 'physics: %s\0physics\0%s\0' "$group" "$group"; done
   for group in lattice mixed box disc ring sphere ellipsoid torus bump cone pretzel splay_flat bend_flat splay_curved bend_curved; do printf 'NumPy: %s\0compare\0%s\0' "$group" "$group"; done
-  for group in examples_1 examples_2 examples_3 examples_4 examples_5 settings tools changes analysis narrow files; do printf 'whole page: %s\0whole\0%s\0' "$group" "$group"; done
-  for group in finer_sphere finer_disc energy charges buttons_1 buttons_2 buttons_3 order theory running commands scan refusals saving references texts files; do printf 'page: %s\0page\0%s\0' "$group" "$group"; done
+  for group in examples_1 examples_2 examples_3 examples_4 examples_5 settings tools changes heat analysis narrow files; do printf 'whole page: %s\0whole\0%s\0' "$group" "$group"; done
+  for group in finer_sphere finer_disc energy charges buttons_1 buttons_2 buttons_3 order theory running commands partners cooling scan refusals saving references texts files; do printf 'page: %s\0page\0%s\0' "$group" "$group"; done
   for group in meshes charges slope pair rings contrast hands loops stiffness symmetries mixtures cold counting repeating refusals; do printf 'WebAssembly: %s\0web\0%s\0engine: %s\0engine\0%s\0' "$group" "$group" "$group" "$group"; done
 } | xargs -0 -n 3 -P "$JOBS" bash -c 'case "$1" in
   engine) part "$0" ./build/engine_tests "$2" ;;

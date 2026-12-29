@@ -115,7 +115,7 @@ function overPicture(app) {
     updateLegends(app);
   };
   app.on('coloured', () => {
-    const wait = 250 - (performance.now() - lastLegend), { view } = app.scene, key = [app.frame?.colour, view.defects, view.four, app.frame?.symmetry, app.viewer.dark, app.frame?.system].join('|');
+    const wait = 250 - (performance.now() - lastLegend), { view } = app.scene, key = [app.frame?.colour, view.defects, view.four, view.partners, app.frame?.symmetry, app.viewer.dark, app.frame?.system].join('|');
     clearTimeout(later);
     if (key !== legendKey || wait <= 0) legends();
     else later = setTimeout(legends, wait);
