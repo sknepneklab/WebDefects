@@ -4,6 +4,8 @@
 
 Comb a hairy ball, and somewhere there is a tuft. This is a page to explore such places, topological defects, in the browser. It is called **Defect Explorer**. The models are solved in C++, compiled to WebAssembly.
 
+**Open the page: <https://sknepneklab.github.io/WebDefects/>**
+
 At each point of a surface there is an arrow, a rod, or a star with three, four or six arms. Neighbours want to agree, and defects are where they cannot. Nothing here is active, and nothing flows: this is about order, curvature and temperature.
 
 ## What is special about it
